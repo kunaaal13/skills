@@ -27,6 +27,8 @@ If zero prose survives Step 2, or if you are reviewing a single short file whose
 
 ## 3. Run a blinded ablation eval on surviving prose
 
+Run this step only when the user asked for the ablation or eval by name. Otherwise stop after Step 2, report what you pruned or encoded and what prose survives, and point to this step in one line. It spawns many isolated replicates and a judge model, so it is never a default.
+
 Follow the [Eval playbook](references/eval.md) (vendored from pstack's `poteto-mode`) for blinding and grading hygiene whenever surviving prose remains to justify.
 
 1. Pick 1 or 2 representative real tasks from the repository, each with an objective rubric and automated stress or probe tests.
@@ -39,6 +41,8 @@ Follow the [Eval playbook](references/eval.md) (vendored from pstack's `poteto-m
 5. Grade blinded diffs and built artifacts only. Strip branch names, commit SHAs, and agent notes before grading. Score with automated probe tests plus a separate judge model from another vendor, counterbalancing order for pairwise comparisons.
 
 ## 4. Report, prune by the rule, and encode failures
+
+If Step 3 did not run, skip the scorecard: report the audit result and the lessons you encoded, then stop.
 
 1. Report the scorecard across Conditions A, B, and C with medians, replicate spreads, probe pass rates, and byte sizes before and after.
 2. List every doc and skill that was never opened, every leak or blinding defect found in transcripts or artifacts, and every case where extra text helped or hurt.

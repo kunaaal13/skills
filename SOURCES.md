@@ -16,14 +16,28 @@ Every skill is vendored from a pinned commit. "Verbatim" means the files match t
 | `pr` | mattpocock/skills `skills/engineering/pr` | verbatim |
 | `diagnosing-bugs` | mattpocock/skills `skills/engineering/diagnosing-bugs` | verbatim |
 | `writing-for-agents` | mattpocock/skills `skills/productivity/writing-for-agents` | verbatim |
-| `blast-radius`, `interrogate`, `arena`, `create-verification-skill`, `maintain-verification-skill`, `correct`, `technical-writing`, `unslop`, `how`, `why`, `in-your-own-words`, `principle-prove-it-works`, `principle-fix-root-causes`, `principle-test-behavior-not-implementation`, `principle-type-system-discipline`, `principle-encode-lessons-in-structure`, `typescript-best-practices` | backnotprop/pstack `skills/<name>` | verbatim |
+| `create-verification-skill`, `correct`, `technical-writing`, `unslop`, `how`, `why`, `in-your-own-words`, `principle-prove-it-works`, `principle-fix-root-causes`, `principle-test-behavior-not-implementation`, `principle-type-system-discipline`, `principle-encode-lessons-in-structure`, `typescript-best-practices` | backnotprop/pstack `skills/<name>` | verbatim |
 | `no-prose` | backnotprop/pstack `skills/no-prose` | **patched** |
 | `reflect` | backnotprop/pstack `skills/reflect` | **patched** |
+| `how`, `interrogate`, `arena`, `blast-radius`, `maintain-verification-skill` | backnotprop/pstack `skills/<name>` | **patched** (spawn policy) |
 
 ## Local patches
 
 - **`no-prose`**: the link to the Eval playbook pointed into pstack's `poteto-mode` skill, which is not installed here. Copied that playbook (`skills/poteto-mode/playbooks/eval.md` at the pin) to `skills/no-prose/references/eval.md` and pointed the link there.
 - **`reflect`**: for harnesses other than Cursor it sent the agent to the `poteto-mode` skill to find the session transcript. Replaced that with the Claude Code transcript location inline.
+
+## Spawn policy
+
+Upstream skills spawn subagents and git worktrees by default. These patches make the cheap path the default and gate the expensive one:
+
+- **`how`**: answers in the current session. A read-only subagent only when the question spans roughly more than 10 files or a whole subsystem, or the user asks.
+- **`interrogate`**: one adversary, run in the current session, repros in a temp directory. No worktree unless a repro must modify tracked files. Subagent fan-out (2 adversaries by default) only when the user asks or the scope is large or hard to reverse.
+- **`arena`**: runs only when the user asks. 2 candidates by default (was 3), scratch directories instead of worktrees unless a candidate must build or run the repo's tests, and no cross-judge unless asked or the candidates cannot be separated.
+- **`blast-radius`**: no longer suggests an `arena` for big changes. It does so only when the user asks for a second opinion.
+- **`no-prose`**: stops after the audit (Steps 1 and 2). The blinded ablation eval (Step 3) runs only when asked by name.
+- **`maintain-verification-skill`**: reads source itself with 3 or fewer feature files, otherwise subagents in batches of at most 3 (was all at once).
+
+To tune the thresholds, edit the sentences these patches added; each is one or two lines.
 
 ## Known caveats
 
