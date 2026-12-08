@@ -31,11 +31,13 @@ Every skill is vendored from a pinned commit. "Verbatim" means the files match t
 Upstream skills spawn subagents and git worktrees by default. These patches make the cheap path the default and gate the expensive one:
 
 - **`how`**: answers in the current session. A read-only subagent only when the question spans roughly more than 10 files or a whole subsystem, or the user asks.
-- **`interrogate`**: one adversary, run in the current session, repros in a temp directory. No worktree unless a repro must modify tracked files. Subagent fan-out (2 adversaries by default) only when the user asks or the scope is large or hard to reverse.
-- **`arena`**: runs only when the user asks. 2 candidates by default (was 3), scratch directories instead of worktrees unless a candidate must build or run the repo's tests, and no cross-judge unless asked or the candidates cannot be separated.
+- **`interrogate`**: one adversary, run in the current session. Repros that run or change the repo's code use a git worktree, not the user's tree. Subagent fan-out (2 adversaries by default) only when the user asks or the scope is large or hard to reverse.
+- **`arena`**: runs only when the user asks. 2 candidates by default (was 3), one git worktree per candidate, and no cross-judge unless asked or the candidates cannot be separated.
 - **`blast-radius`**: no longer suggests an `arena` for big changes. It does so only when the user asks for a second opinion.
 - **`no-prose`**: stops after the audit (Steps 1 and 2). The blinded ablation eval (Step 3) runs only when asked by name.
 - **`maintain-verification-skill`**: reads source itself with 3 or fewer feature files, otherwise subagents in batches of at most 3 (was all at once).
+
+- **Worktrees (`arena`, `interrogate`)**: worktrees are the preferred isolation, but the skills must ask the user before creating any, record every worktree and branch they create (`wt/<slug>-<n>`), and clean up end to end when the task is done or abandoned: check for untaken work, `git worktree remove`, delete the branch, `git worktree prune`, then verify nothing remains. They never touch worktrees they did not create. The shared `## Worktrees` section appears in both skills and must stay identical.
 
 To tune the thresholds, edit the sentences these patches added; each is one or two lines.
 
